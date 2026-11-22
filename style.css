@@ -233,6 +233,20 @@ footer a:hover { opacity: 0.7; }
 }
 .hero { display: flex; flex-direction: column; align-items: center; max-width: 100%; }
 
+/* Phones and tablets: the answer fills the width, and the question matches the line below it. */
+@media (max-width: 959px) {
+  body[data-state="yes"] h1,
+  body[data-state="no"] h1,
+  body[data-state="snow"] h1 {
+    font-size: clamp(112px, 46vw, 320px);
+    line-height: 0.86;
+  }
+  .question { color: var(--fg); margin-bottom: 14px; }
+  #quip { max-width: none; margin-top: 26px; }
+  .actions { gap: 8px; }
+  .pill { padding: 11px 16px; }
+}
+
 /* On a wide screen the details open to the right, with a line down the middle. */
 @media (min-width: 960px) and (min-height: 560px) {
   main { flex-direction: row; }
