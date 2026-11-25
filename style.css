@@ -119,6 +119,7 @@ main {
   line-height: 1.3;
   letter-spacing: -0.015em;
   color: var(--muted);
+  text-wrap: balance;
 }
 
 h1 {

@@ -717,6 +717,14 @@
     }
   }
 
+  // "Is it raining in Stamford?" — just the town, never the county and country.
+  const questionEl = $(".question");
+  function setQuestion(name) {
+    const town = name ? name.split(",")[0].trim() : "";
+    const text = town ? `Is it raining in ${town}?` : "Is it raining?";
+    if (questionEl.textContent !== text) swapLabel(questionEl, text);
+  }
+
   function setLoading(msg = "Looking out the window.") {
     rain.stop();
     show("loading", "Checking…", msg);
@@ -731,6 +739,7 @@
     rain.stop();
     show("unknown", "Dunno.", msg, "Tell me where you are and I'll have a look.");
     document.title = "Is It Raining?";
+    setQuestion(null);
     els.more.hidden = true;
     els.share.hidden = true;
     els.retry.hidden = true;
@@ -786,6 +795,7 @@
     current = { kind, raining, quip };
     show(raining ? "yes" : kind === "snow" ? "snow" : "no", answer, quip, forecastLine(raining, slots, now), kind);
     document.title = `${answer} — Is It Raining?`;
+    setQuestion(name);
 
     if (raining) rain.start(kind);
     else rain.stop();
