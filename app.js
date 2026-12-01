@@ -291,7 +291,8 @@
   }
   function saveWho(w) {
     try {
-      localStorage.setItem(WHO_KEY, w);
+      if (w) localStorage.setItem(WHO_KEY, w);
+      else localStorage.removeItem(WHO_KEY);
     } catch {}
   }
   const personLine = (who, raining) => {
@@ -1425,9 +1426,15 @@
     if (q && HERE.test(q)) geolocate({ here: true });
     else if (q)
       Promise.all([isMatt(q), whoIs(q)]).then(([matt, who]) => {
-        if (matt) return searchPlace("Stamford", true, { matt: true });
+        // Whoever was typed last wins.
+        if (matt) {
+          saveWho(null);
+          return searchPlace("Stamford", true, { matt: true });
+        }
         if (!who) return searchPlace(q, true);
         saveWho(who);
+        const place = savedPlace();
+        if (place && place.matt) savePlace({ ...place, matt: false });
         geolocate({}, PEOPLE[who].hello);
       });
   });
