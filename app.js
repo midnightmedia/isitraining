@@ -174,46 +174,130 @@
       .replace(/\bsaint\b/g, "saints")
       .replace(/place.*$/, "place")
       .replace(/[^a-z0-9]/g, "");
-  async function isMatt(q) {
+  async function fingerprint(s) {
     try {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(forMatt(q)));
-      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("") === MATT_PRINT;
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
     } catch {
-      return false;
+      return "";
     }
   }
-  const MATT = {
-    any: [
-      "Forecast for Matt: 100% chance of being great. Confidence: very high.",
-      "Pressure: low. Your worth: unchanged. Still extremely high.",
-      "Bad days pass, Matt. Like weather. Trust me, it's literally my whole job.",
-      "You're doing better than the Met Office, and they get paid for this.",
-      "The clouds asked after you. I told them you're busy being brilliant.",
-      "Whatever today's throwing at you, you're handling it better than you think.",
-      "Even on a grey day, you're the bright spell. Officially. I checked.",
-      "Statistically, Stamford is 12% nicer with you in it. I've done the maths.",
-      "Feeling a bit overcast? Fair. It clears. It always clears.",
-      "Reminder from your weather service: you're a solid ten. The weather's a six, tops.",
-      "Somewhere, someone is very glad you exist. Several someones, actually.",
-      "Matt, you're the kind of person people are lucky to live near. Ask the neighbours.",
-      "Visibility today: excellent. Mostly because you're out here being great.",
-      "No weather warnings for Matt. Just a mild risk of being fantastic.",
-    ],
-    yes: [
-      "It's raining, Matt. Perfect excuse for a cuppa and absolutely nothing else.",
-      "Raining. The sky's having a bad day so you don't have to.",
-      "Wet out. Lucky you're the warm, cheerful sort.",
-      "Rain's just Stamford watering things so they grow. You included.",
-      "It's chucking it down. Stay in. You've earned a sofa day.",
-    ],
-    no: [
-      "Not raining, Matt. Go and get some air, the town's better with you out in it.",
-      "Dry out there. Even the weather's trying to impress you today.",
-      "No rain. The sky's in a good mood. It's catching, apparently.",
-      "Dry. Go for a wander. Something nice is overdue and might be out there.",
-    ],
+  const isMatt = async (q) => (await fingerprint(forMatt(q))) === MATT_PRINT;
+
+  // Some people get their own pep talk by typing their full name. Again, fingerprints only.
+  // Their weather is wherever they actually are, and the phone remembers who they are.
+  const asName = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+  const PEOPLE = {
+    matt: {
+      name: "Matt",
+      any: [
+        "Forecast for Matt: 100% chance of being great. Confidence: very high.",
+        "Pressure: low. Your worth: unchanged. Still extremely high.",
+        "Bad days pass, Matt. Like weather. Trust me, it's literally my whole job.",
+        "You're doing better than the Met Office, and they get paid for this.",
+        "The clouds asked after you. I told them you're busy being brilliant.",
+        "Whatever today's throwing at you, you're handling it better than you think.",
+        "Even on a grey day, you're the bright spell. Officially. I checked.",
+        "Statistically, Stamford is 12% nicer with you in it. I've done the maths.",
+        "Feeling a bit overcast? Fair. It clears. It always clears.",
+        "Reminder from your weather service: you're a solid ten. The weather's a six, tops.",
+        "Somewhere, someone is very glad you exist. Several someones, actually.",
+        "Matt, you're the kind of person people are lucky to live near. Ask the neighbours.",
+        "Visibility today: excellent. Mostly because you're out here being great.",
+        "No weather warnings for Matt. Just a mild risk of being fantastic.",
+      ],
+      yes: [
+        "It's raining, Matt. Perfect excuse for a cuppa and absolutely nothing else.",
+        "Raining. The sky's having a bad day so you don't have to.",
+        "Wet out. Lucky you're the warm, cheerful sort.",
+        "Rain's just Stamford watering things so they grow. You included.",
+        "It's chucking it down. Stay in. You've earned a sofa day.",
+      ],
+      no: [
+        "Not raining, Matt. Go and get some air, the town's better with you out in it.",
+        "Dry out there. Even the weather's trying to impress you today.",
+        "No rain. The sky's in a good mood. It's catching, apparently.",
+        "Dry. Go for a wander. Something nice is overdue and might be out there.",
+      ],
+    },
+    evelina: {
+      print: "77bc20ba49d54a208ec9b1e0a7e2e355699cf39ba544f6c5521347db50d188c3",
+      name: "Evelina",
+      hello: "Oh, hi Evelina. Finding you.",
+      any: [
+        "Forecast for Evelina: bright, with a high chance of being the best person in the room.",
+        "Weather warning: Evelina in the area. Expect sudden outbreaks of good mood.",
+        "Evelina, you're basically a warm front in human form.",
+        "Whatever the sky's doing today, you're doing better. Officially.",
+        "Grey day? You've outshone worse. Easily.",
+        "Bad days are just weather. You're the climate. And the climate is excellent.",
+        "UV index: high. Mostly because you're out here glowing.",
+        "Next year's forecast is looking very bright. You know why.",
+        "The sun's been asking where you've got to. I said you're busy being lovely.",
+        "Feeling a bit cloudy? Allowed. It passes. You don't.",
+        "Pressure: dropping. Your brilliance: holding steady at maximum.",
+      ],
+      yes: [
+        "It's raining, Evelina. Perfect excuse for a hot drink and zero obligations.",
+        "Raining. Even the sky gets a bit emotional when it hasn't seen you.",
+        "Wet out. Stay cosy. The world can wait, it's used to it.",
+      ],
+      no: [
+        "Dry out there. The weather's clearly showing off for you.",
+        "No rain, Evelina. Go and enjoy it. You've earned the sunshine.",
+        "Not raining. The sky's in a good mood. Wonder who it's been talking to.",
+      ],
+    },
+    lacey: {
+      print: "72f90f42e3236be5040fa9f01ac84d7406fb38dd628d6ae9abd9fd8130b6d6d5",
+      name: "Lacey",
+      hello: "Oh, hi Lacey. Finding you.",
+      any: [
+        "Forecast for Lacey: sunny spells, wherever she goes. It's a known phenomenon.",
+        "December's forecast: Lacey, with highs of brilliant.",
+        "Weather warning: Lacey nearby. Risk of everyone smiling more than usual.",
+        "Feeling a bit cloudy? It passes. You're the sunshine it's passing for.",
+        "High pressure system detected. Oh, no, that's just you being impressive.",
+        "Bad days are just weather, Lacey. You're the whole summer.",
+        "Whatever today's doing, it's no match for you.",
+        "The sun's already cleared its diary for you. It's that keen.",
+        "Visibility today: excellent. Everyone can see how great you are.",
+        "No weather warnings for Lacey. Just a strong chance of being wonderful.",
+      ],
+      yes: [
+        "Raining, Lacey. The sky's jealous of your December plans.",
+        "It's raining. Cosy-day rules apply: blanket, snacks, no guilt.",
+        "Wet out. Good thing you're a walking bright spell.",
+      ],
+      no: [
+        "Not raining, Lacey. Even the weather wants to hang out with you.",
+        "Dry and lovely out. Bit like you, really.",
+        "No rain. Go and be outside. The day's better with you in it.",
+      ],
+    },
   };
-  const mattLine = (raining) => pick([...MATT.any, ...(raining ? MATT.yes : MATT.no)]);
+  async function whoIs(q) {
+    const f = await fingerprint(asName(q));
+    return Object.keys(PEOPLE).find((k) => PEOPLE[k].print && PEOPLE[k].print === f) || null;
+  }
+  const WHO_KEY = "isitraining:who";
+  function savedWho() {
+    try {
+      const w = localStorage.getItem(WHO_KEY);
+      return PEOPLE[w] ? w : null;
+    } catch {
+      return null;
+    }
+  }
+  function saveWho(w) {
+    try {
+      localStorage.setItem(WHO_KEY, w);
+    } catch {}
+  }
+  const personLine = (who, raining) => {
+    const p = PEOPLE[who];
+    return pick([...p.any, ...(raining ? p.yes : p.no)]);
+  };
 
   // Places that don't exist (or have no weather) get a straight answer about that instead.
   // The "before" ones skip the search, since it would only find something unrelated.
@@ -818,9 +902,9 @@
   }
 
   const questionEl = $(".question");
-  function setQuestion(name, matt) {
+  function setQuestion(name, who) {
     const town = name ? name.split(",")[0].trim() : "";
-    const text = town ? `Is it raining in ${town}${matt ? ", Matt" : ""}?` : "Is it raining?";
+    const text = town ? `Is it raining in ${town}${who ? ", " + who : ""}?` : who ? `Is it raining, ${who}?` : "Is it raining?";
     if (questionEl.textContent !== text) swapLabel(questionEl, text);
   }
 
@@ -886,9 +970,9 @@
     const reloaded = first ? reloadJoke(kind, raining) : null;
     const here = last && last.here;
     if (here) last.here = false;
-    const matt = last && last.matt;
+    const who = (last && last.matt && "matt") || savedWho();
     const quip =
-      (matt && mattLine(raining)) ||
+      (who && personLine(who, raining)) ||
       (here && "You could've just looked out the window. But fine.") ||
       reloaded ||
       dayJoke(kind, raining) ||
@@ -898,7 +982,7 @@
     show(raining ? "yes" : kind === "snow" ? "snow" : "no", answer, quip, forecastLine(raining, slots, now, wx), kind);
     document.title = `${answer} — Is It Raining?`;
     setIcon(raining ? "rain" : kind === "snow" ? "snow" : "sun");
-    setQuestion(name, matt);
+    setQuestion(name, who && PEOPLE[who].name);
 
     if (raining) rain.start(kind);
     else rain.stop();
@@ -1164,19 +1248,23 @@
     geolocate();
   }
 
-  function geolocate(extra = {}) {
+  function geolocate(extra = {}, hello) {
     if (!("geolocation" in navigator)) {
       return askForPlace("Your browser won't tell me where you are.");
     }
-    setLoading("Working out where you are.");
+    setLoading(hello || "Working out where you are.");
     navigator.geolocation.getCurrentPosition(
       (p) => check({ lat: p.coords.latitude, lon: p.coords.longitude, ...extra }),
-      (err) =>
+      (err) => {
+        const who = hello && PEOPLE[savedWho()];
         askForPlace(
-          err.code === 1
-            ? "You didn't let me see where you are. Fair enough."
-            : "Couldn't work out where you are."
-        ),
+          who
+            ? `Hi ${who.name}. I can't see where you are, so just tell me a town.`
+            : err.code === 1
+              ? "You didn't let me see where you are. Fair enough."
+              : "Couldn't work out where you are."
+        );
+      },
       { timeout: 12000, maximumAge: 10 * 60 * 1000 }
     );
   }
@@ -1335,7 +1423,13 @@
     e.preventDefault();
     const q = els.input.value.trim();
     if (q && HERE.test(q)) geolocate({ here: true });
-    else if (q) isMatt(q).then((m) => (m ? searchPlace("Stamford", true, { matt: true }) : searchPlace(q, true)));
+    else if (q)
+      Promise.all([isMatt(q), whoIs(q)]).then(([matt, who]) => {
+        if (matt) return searchPlace("Stamford", true, { matt: true });
+        if (!who) return searchPlace(q, true);
+        saveWho(who);
+        geolocate({}, PEOPLE[who].hello);
+      });
   });
 
   document.addEventListener("visibilitychange", () => {
