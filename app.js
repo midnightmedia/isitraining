@@ -747,6 +747,15 @@
   }
 
   // "Is it raining in Stamford?" — just the town, never the county and country.
+  // The tab icon and the phone's browser bar follow the answer, so a background tab still tells you.
+  const ICONS = { rain: "/icon.svg", sun: "/sun.svg", snow: "/snow.svg" };
+  function setIcon(which) {
+    const link = $("#favicon");
+    if (link && !link.href.endsWith(ICONS[which])) link.href = ICONS[which];
+    const bar = $("#theme-color");
+    if (bar) bar.content = getComputedStyle(els.body).getPropertyValue("--bg").trim() || bar.content;
+  }
+
   const questionEl = $(".question");
   function setQuestion(name) {
     const town = name ? name.split(",")[0].trim() : "";
@@ -768,6 +777,7 @@
     rain.stop();
     show("unknown", "Dunno.", msg, "Tell me where you are and I'll have a look.");
     document.title = "Is It Raining?";
+    setIcon("rain");
     setQuestion(null);
     els.more.hidden = true;
     els.share.hidden = true;
@@ -824,6 +834,7 @@
     current = { kind, raining, quip };
     show(raining ? "yes" : kind === "snow" ? "snow" : "no", answer, quip, forecastLine(raining, slots, now, wx), kind);
     document.title = `${answer} — Is It Raining?`;
+    setIcon(raining ? "rain" : kind === "snow" ? "snow" : "sun");
     setQuestion(name);
 
     if (raining) rain.start(kind);
