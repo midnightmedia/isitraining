@@ -111,7 +111,8 @@
   const PLACE_JOKES = [
     { town: /^manchester$/, country: "United Kingdom",
       yes: ["Manchester. As foretold.", "In Manchester. I know, I'm as surprised as you."],
-      no: ["Not raining in Manchester. Screenshot this, nobody will believe you."] },
+      no: ["Not raining in Manchester. Screenshot this, nobody will believe you."],
+      tomorrow: "Next year, much brighter as Evelina will be nearby." },
     { town: /^glasgow$/, country: "United Kingdom",
       yes: ["Glasgow. Of course it is."],
       no: ["Dry in Glasgow. Check again in five minutes."] },
@@ -148,12 +149,15 @@
       no: ["Moon. The town, not the rock. Dry either way."] },
   ];
 
-  function placeJoke(name, raining) {
+  function findPlace(name) {
     if (!name) return null;
     const bits = name.split(",").map((x) => x.trim());
     const town = bits[0].toLowerCase();
     const country = bits[bits.length - 1];
-    const j = PLACE_JOKES.find((p) => p.town.test(town) && (!p.country || p.country === country));
+    return PLACE_JOKES.find((p) => p.town.test(town) && (!p.country || p.country === country)) || null;
+  }
+  function placeJoke(name, raining) {
+    const j = findPlace(name);
     return j ? pick(raining ? j.yes : j.no) : null;
   }
 
@@ -892,7 +896,8 @@
       axis.append(label);
     });
 
-    $("#d-tomorrow").textContent = tomorrowLine(wx, raining);
+    const extra = (findPlace(name) || {}).tomorrow;
+    $("#d-tomorrow").textContent = tomorrowLine(wx, raining) + (extra ? " " + extra : "");
 
     const at = new Date().toLocaleTimeString(LANG, { hour: "2-digit", minute: "2-digit" });
     $("#d-meta").textContent = `Checked at ${at}. I'll check again if you come back later.`;
