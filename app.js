@@ -164,6 +164,57 @@
     return lines ? pick(lines) : null;
   }
 
+  // One particular flat in Stamford gets a pep talk instead of a quip. The weather is still Stamford's.
+  // Only a fingerprint of the address lives here, so the address itself isn't in the public code.
+  const MATT_PRINT = "1eab07df43f003ebee18154e85be7830d36a6a23e972cb3136ff348a6ec1623b";
+  const forMatt = (s) =>
+    s.toLowerCase()
+      .replace(/['’`]/g, "")
+      .replace(/\bpl\b/g, "place")
+      .replace(/\bsaint\b/g, "saints")
+      .replace(/place.*$/, "place")
+      .replace(/[^a-z0-9]/g, "");
+  async function isMatt(q) {
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(forMatt(q)));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("") === MATT_PRINT;
+    } catch {
+      return false;
+    }
+  }
+  const MATT = {
+    any: [
+      "Forecast for Matt: 100% chance of being great. Confidence: very high.",
+      "Pressure: low. Your worth: unchanged. Still extremely high.",
+      "Bad days pass, Matt. Like weather. Trust me, it's literally my whole job.",
+      "You're doing better than the Met Office, and they get paid for this.",
+      "The clouds asked after you. I told them you're busy being brilliant.",
+      "Whatever today's throwing at you, you're handling it better than you think.",
+      "Even on a grey day, you're the bright spell. Officially. I checked.",
+      "Statistically, Stamford is 12% nicer with you in it. I've done the maths.",
+      "Feeling a bit overcast? Fair. It clears. It always clears.",
+      "Reminder from your weather service: you're a solid ten. The weather's a six, tops.",
+      "Somewhere, someone is very glad you exist. Several someones, actually.",
+      "Matt, you're the kind of person people are lucky to live near. Ask the neighbours.",
+      "Visibility today: excellent. Mostly because you're out here being great.",
+      "No weather warnings for Matt. Just a mild risk of being fantastic.",
+    ],
+    yes: [
+      "It's raining, Matt. Perfect excuse for a cuppa and absolutely nothing else.",
+      "Raining. The sky's having a bad day so you don't have to.",
+      "Wet out. Lucky you're the warm, cheerful sort.",
+      "Rain's just Stamford watering things so they grow. You included.",
+      "It's chucking it down. Stay in. You've earned a sofa day.",
+    ],
+    no: [
+      "Not raining, Matt. Go and get some air, the town's better with you out in it.",
+      "Dry out there. Even the weather's trying to impress you today.",
+      "No rain. The sky's in a good mood. It's catching, apparently.",
+      "Dry. Go for a wander. Something nice is overdue and might be out there.",
+    ],
+  };
+  const mattLine = (raining) => pick([...MATT.any, ...(raining ? MATT.yes : MATT.no)]);
+
   // Places that don't exist (or have no weather) get a straight answer about that instead.
   // The "before" ones skip the search, since it would only find something unrelated.
   const MADE_UP = [
@@ -767,9 +818,9 @@
   }
 
   const questionEl = $(".question");
-  function setQuestion(name) {
+  function setQuestion(name, matt) {
     const town = name ? name.split(",")[0].trim() : "";
-    const text = town ? `Is it raining in ${town}?` : "Is it raining?";
+    const text = town ? `Is it raining in ${town}${matt ? ", Matt" : ""}?` : "Is it raining?";
     if (questionEl.textContent !== text) swapLabel(questionEl, text);
   }
 
@@ -835,7 +886,9 @@
     const reloaded = first ? reloadJoke(kind, raining) : null;
     const here = last && last.here;
     if (here) last.here = false;
+    const matt = last && last.matt;
     const quip =
+      (matt && mattLine(raining)) ||
       (here && "You could've just looked out the window. But fine.") ||
       reloaded ||
       dayJoke(kind, raining) ||
@@ -845,7 +898,7 @@
     show(raining ? "yes" : kind === "snow" ? "snow" : "no", answer, quip, forecastLine(raining, slots, now, wx), kind);
     document.title = `${answer} — Is It Raining?`;
     setIcon(raining ? "rain" : kind === "snow" ? "snow" : "sun");
-    setQuestion(name);
+    setQuestion(name, matt);
 
     if (raining) rain.start(kind);
     else rain.stop();
@@ -1044,9 +1097,9 @@
       return null;
     }
   }
-  function savePlace({ lat, lon, name }) {
+  function savePlace({ lat, lon, name, matt }) {
     try {
-      localStorage.setItem(PLACE_KEY, JSON.stringify({ lat, lon, name }));
+      localStorage.setItem(PLACE_KEY, JSON.stringify(matt ? { lat, lon, name, matt } : { lat, lon, name }));
     } catch {}
   }
   function forgetPlace() {
@@ -1081,12 +1134,13 @@
     }
   }
 
-  async function searchPlace(name, remember = false) {
+  async function searchPlace(name, remember = false, extra = {}) {
     const nope = madeUp(name, true);
     if (nope) return askForPlace(nope);
-    setLoading(`Looking up ${name}.`);
+    setLoading(extra.matt ? "Oh, it's you. One sec." : `Looking up ${name}.`);
     try {
       const loc = await geocode(name);
+      Object.assign(loc || {}, extra);
       if (!loc) return askForPlace(madeUp(name) || `Never heard of “${name}”. Try somewhere else.`);
       tally(loc.name);
       if (remember) {
@@ -1281,7 +1335,7 @@
     e.preventDefault();
     const q = els.input.value.trim();
     if (q && HERE.test(q)) geolocate({ here: true });
-    else if (q) searchPlace(q, true);
+    else if (q) isMatt(q).then((m) => (m ? searchPlace("Stamford", true, { matt: true }) : searchPlace(q, true)));
   });
 
   document.addEventListener("visibilitychange", () => {
