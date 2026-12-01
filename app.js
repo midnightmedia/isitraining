@@ -488,18 +488,47 @@
   }
 
   // Each minutely_15 value is the total for the 15 minutes *ending* at its timestamp.
-  function forecastLine(raining, slots, now) {
-    if (!slots.length) return "";
+  function forecastLine(raining, slots, now, wx) {
     if (raining) {
       const dry = slots.find((s, i) => i > 0 && s.p < 0.1);
-      if (!dry) return "And it's not stopping for at least two hours. Settle in.";
-      return `Should ease off in ${fmtWait(dry.t - 900 - now)}.`;
+      if (dry) return `Should ease off in ${fmtWait(dry.t - 900 - now)}.`;
+      return longRange(true, now, wx) || (slots.length ? "And it's not stopping for at least two hours. Settle in." : "");
     }
     const wet = slots.find((s) => s.p >= 0.1);
-    if (!wet) return "";
+    if (!wet) return longRange(false, now, wx);
     const wait = wet.t - 900 - now;
     if (wait <= 600) return "But it's about to. Brace.";
     return `But it might in ${fmtWait(wait)}. Just saying.`;
+  }
+
+  // Past the 15-minute window: when does it next change, hour by hour, over the next day?
+  function longRange(raining, now, wx) {
+    const H = wx && wx.hourly;
+    if (!H || !H.time.length) return "";
+    const off = wx.utc_offset_seconds || 0;
+    const day = (t) => Math.floor((t + off) / 86400);
+    const hours = H.time
+      .map((t, i) => ({ t, mm: H.precipitation[i] || 0, prob: H.precipitation_probability[i] ?? 0 }))
+      .filter((x) => x.t > now + 7200 && x.t <= now + 86400);
+    if (!hours.length) return "";
+    // "around 4pm", "around 4pm tomorrow", "around 3am" (overnight reads fine without "tomorrow")
+    const when = (x) => {
+      const h = new Date((x.t + off) * 1000).getUTCHours();
+      const later = day(x.t) > day(now) && h >= 5 ? " tomorrow" : "";
+      return `around ${hourLabel(h)}${later}`;
+    };
+    if (raining) {
+      const dry = hours.find((x) => !WET_HOUR(x));
+      if (!dry) return "And it's not stopping for the next day. Build an ark.";
+      return `Should stop ${when(dry)}. Settle in.`;
+    }
+    const wet = hours.find(WET_HOUR);
+    if (!wet) return pick(["Nothing due in the next 24 hours. Enjoy it.", "No rain due for a day. Suspicious."]);
+    const w = when(wet);
+    if (w.endsWith("tomorrow")) return `Next rain ${w}. Plenty of time.`;
+    const h = new Date((wet.t + off) * 1000).getUTCHours();
+    if (h < 5 || h >= 23) return `Next rain ${w}. You'll be asleep. Probably.`;
+    return `Next rain ${w}. Take a coat.`;
   }
 
   /* ---------- Motion ---------- */
@@ -793,7 +822,7 @@
       (kind !== "snow" && placeJoke(name, raining)) ||
       pick(QUIPS[kind]);
     current = { kind, raining, quip };
-    show(raining ? "yes" : kind === "snow" ? "snow" : "no", answer, quip, forecastLine(raining, slots, now), kind);
+    show(raining ? "yes" : kind === "snow" ? "snow" : "no", answer, quip, forecastLine(raining, slots, now, wx), kind);
     document.title = `${answer} — Is It Raining?`;
     setQuestion(name);
 
@@ -1022,6 +1051,14 @@
     }
   }
 
+  // Visitor stats (GoatCounter: no cookies, nothing personal). Searches count as events, town name only.
+  function tally(name) {
+    const town = (name || "").split(",")[0].trim();
+    if (town && window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({ path: "search/" + town.toLowerCase(), title: town, event: true });
+    }
+  }
+
   async function searchPlace(name, remember = false) {
     const nope = madeUp(name, true);
     if (nope) return askForPlace(nope);
@@ -1029,6 +1066,7 @@
     try {
       const loc = await geocode(name);
       if (!loc) return askForPlace(madeUp(name) || `Never heard of “${name}”. Try somewhere else.`);
+      tally(loc.name);
       if (remember) {
         savePlace(loc);
         loc.remember = "new";
