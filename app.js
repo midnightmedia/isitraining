@@ -113,6 +113,8 @@
       yes: ["Manchester. As foretold.", "In Manchester. I know, I'm as surprised as you."],
       no: ["Not raining in Manchester. Screenshot this, nobody will believe you."],
       tomorrow: "Next year, much brighter as Evelina will be nearby." },
+    { town: /^sydney$/, country: "Australia",
+      tomorrow: "Sunny spells in December wherever Lacey will be." },
     { town: /^glasgow$/, country: "United Kingdom",
       yes: ["Glasgow. Of course it is."],
       no: ["Dry in Glasgow. Check again in five minutes."] },
@@ -158,7 +160,8 @@
   }
   function placeJoke(name, raining) {
     const j = findPlace(name);
-    return j ? pick(raining ? j.yes : j.no) : null;
+    const lines = j && (raining ? j.yes : j.no);
+    return lines ? pick(lines) : null;
   }
 
   // Places that don't exist (or have no weather) get a straight answer about that instead.
@@ -455,10 +458,13 @@
       [g.country_code, g.country, g.admin1, g.admin2]
         .filter(Boolean)
         .some((v) => v.toLowerCase() === hint || v.toLowerCase().includes(hint) || (hint === "uk" && g.country_code === "GB"));
-    const g =
-      (hint && results.find(matchesHint)) ||
-      results.find((x) => x.country_code === HOME) ||
-      results[0];
+    // Prefer a place in your own country, unless it's a hamlet sharing a big city's name
+    // (Sydney, Cheshire is not what anyone means by Sydney).
+    const top = results[0];
+    const home = results.find((x) => x.country_code === HOME);
+    const dwarfed = home && home !== top && (top.population || 0) >= 100000 &&
+      (top.population || 0) > 100 * (home.population || 0);
+    const g = (hint && results.find(matchesHint)) || (home && !dwarfed ? home : top);
 
     // UK: the county (Lincolnshire beats "England"). Elsewhere: the state or region.
     const area = g.country_code === "GB" ? g.admin2 || g.admin1 : g.admin1;
