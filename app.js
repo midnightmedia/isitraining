@@ -275,6 +275,60 @@
         "No rain. Go and be outside. The day's better with you in it.",
       ],
     },
+    lucy: {
+      print: "69242e4f6e919bc1810daec579cf2311547256dd502070988bb0f01384b9e426",
+      name: "Lucy",
+      hello: "Oh, hi Lucy. Finding you.",
+      any: [
+        "Forecast for Lucy: clear skies, with a high chance of being brilliant.",
+        "Weather warning: Lucy in the area. Expect widespread good moods.",
+        "Whatever today's throwing at you, Lucy, you're handling it better than you think.",
+        "Bad days are just weather. You're the sunny bit everyone remembers.",
+        "Pressure: low. Your worth: unchanged. Still sky high.",
+        "The clouds asked after you. I said you're busy being wonderful.",
+        "Feeling a bit overcast? Allowed. It clears. It always clears.",
+        "No weather warnings for Lucy. Just a strong chance of being fantastic.",
+        "Visibility today: excellent. Everyone can see how great you are.",
+        "Statistically, wherever you are is about 12% nicer for it. I've checked.",
+      ],
+      yes: [
+        "It's raining, Lucy. Perfect excuse for a cuppa and no plans whatsoever.",
+        "Raining. The sky's having a bad day so you don't have to.",
+        "Wet out. Cosy rules apply: blanket, snacks, zero guilt.",
+      ],
+      no: [
+        "Not raining, Lucy. Go and get some air. The day's better with you in it.",
+        "Dry out there. Even the weather's trying to impress you.",
+        "No rain. The sky's in a good mood. Wonder who it's been talking to.",
+      ],
+    },
+    hollie: {
+      print: "eaff1ffc2b41931c91ae3a9fcbb091fa4427fd1c30185d16939458bde9f07d3a",
+      name: "Hollie",
+      hello: "Oh, hi Hollie. Finding you.",
+      any: [
+        "Forecast for Hollie: bright spells all day, wherever she goes.",
+        "Weather warning: Hollie nearby. Risk of everyone smiling more than usual.",
+        "Hollie, you're basically a warm front in human form.",
+        "Whatever the sky's doing today, you're doing better. Officially.",
+        "Grey day? You've outshone worse. Easily.",
+        "Bad days pass, Hollie. Like weather. Trust me, it's my whole job.",
+        "UV index: high. Mostly because you're out here glowing.",
+        "High pressure system detected. Oh, no, that's just you being impressive.",
+        "Somewhere, someone is very glad you exist. Several someones, actually.",
+        "Reminder from your weather service: you're a solid ten. The weather's a six, tops.",
+      ],
+      yes: [
+        "It's raining, Hollie. Stay cosy. The world can wait, it's used to it.",
+        "Raining. Even the sky gets a bit emotional when it hasn't seen you.",
+        "Wet out. Good thing you're a walking bright spell.",
+      ],
+      no: [
+        "Not raining, Hollie. Even the weather wants to hang out with you.",
+        "Dry and lovely out. Bit like you, really.",
+        "No rain. Go and enjoy it. You've earned the sunshine.",
+      ],
+    },
   };
   async function whoIs(q) {
     const f = await fingerprint(asName(q));
