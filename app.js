@@ -269,7 +269,6 @@
         "You are somebody's favourite person. Probably several somebodies. Definitely at least one.",
         "Talk to yourself like you'd talk to someone you love. Because you're someone worth loving.",
         "Mistakes don't change your worth. Neither does a grey day. Neither does anything, really.",
-        "You're allowed to take up space. The world is better with you fully in it.",
         "Your best is always good enough. Even when your best looks different today.",
         "Being you is your superpower. Nobody else can do it, and nobody would do it better.",
         "You bring something to the world that no one else can. That's not luck, that's you.",
