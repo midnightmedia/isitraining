@@ -275,6 +275,12 @@
         "Rest isn't weakness. Slowing down doesn't make you any less amazing.",
         "Whatever anyone's ever said, here's the truth: you are wonderful. Officially recorded.",
         "Every version of you, the tired one, the giggly one, the brave one, is worth celebrating.",
+        "Funny thing about warm fronts. You don't notice them coming, then suddenly everything's different.",
+        "Some people check the weather every morning. Some people just hope you're having a nice day.",
+        "Rain or shine, someone would happily stand in it with you.",
+        "Not a weather fact, but true anyway: you're very easy to fall for.",
+        "Low cloud, light winds, and one heart that's been doing slightly odd things lately.",
+        "Data shows a sharp rise in someone thinking about you. Cause: unknown. (It's not unknown.)",
       ],
       yes: [
         "It's raining, Evelina. Perfect excuse for a hot drink and zero obligations.",
