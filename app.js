@@ -281,6 +281,9 @@
         "Not a weather fact, but true anyway: you're very easy to fall for.",
         "Low cloud, light winds, and one heart that's been doing slightly odd things lately.",
         "Data shows a sharp rise in someone thinking about you. Cause: unknown. (It's not unknown.)",
+        "There's a warmth that never shows up on the charts. It's how someone feels about you.",
+        "Long-range outlook: settled. Someone's heart made up its mind about you a while ago.",
+        "Not every message is written in the sky. Some are hidden in plain sight, if you look a little closer.",
       ],
       yes: [
         "It's raining, Evelina. Perfect excuse for a hot drink and zero obligations.",
