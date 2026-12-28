@@ -404,9 +404,27 @@
       else localStorage.removeItem(WHO_KEY);
     } catch {}
   }
+  // Works through every line before repeating any, so each visit shows a new one.
   const personLine = (who, raining) => {
     const p = PEOPLE[who];
-    return pick([...p.any, ...(raining ? p.yes : p.no)]);
+    const pool = [...p.any, ...(raining ? p.yes : p.no)];
+    const all = [...p.any, ...p.yes, ...p.no];
+    const key = "isitraining:seen:" + who;
+    let seen = [];
+    try {
+      seen = JSON.parse(localStorage.getItem(key)) || [];
+    } catch {}
+    let fresh = pool.filter((l) => !seen.includes(l));
+    if (!fresh.length) {
+      const last = seen[seen.length - 1];
+      seen = [];
+      fresh = pool.filter((l) => l !== last);
+    }
+    const line = pick(fresh);
+    try {
+      localStorage.setItem(key, JSON.stringify([...seen.filter((l) => all.includes(l)), line]));
+    } catch {}
+    return line;
   };
 
   // Places that don't exist (or have no weather) get a straight answer about that instead.
