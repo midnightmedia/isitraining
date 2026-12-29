@@ -1574,7 +1574,7 @@
   });
 
   /* Somebody, at midnight, knocking three times. Locked to their name, so the code can't give it away. */
-  const SECRET = "Gb3SbU3dwxwWaxAg.kCu21hKwlNIvbsLnnMPbEuOcGRvXNgtEjn7a0Knms4cXXj6g10PWh7zr+fOIQBDvzI8lBZSDBMxXJbGqAI/At214mKA6V3tbVrT0Qsr3Xo3mEQ+sQLm+knyOrpoihrO6bGHXDmeSpJc6Qe6zaWiVw4CSX4KdtM9mf9nW3CU4TM6D53hdTOTNeebbwMFodXtovhFMqu+djAXoxn6UBvD6y+oMAJBLvvosWzwImvKF9acII45d056iL99vUTY2AcjCSF4r5elE/1Ksod1YZh2viXiGDw/E4Vw0TaYFWgy0Cd/luYrStc+s9NC+SpbZlV7ADAbB18vcMTxgQKBl1DsOjEOgwLfjG5ZR5chNWzPk4MWuw4hFlLDpVHQ6whZPdO2YcM1QnHDlB5fVnZ+vpb9yZslD+miXt6410yUwKgwCPX+5YU0loS9VQ4LL78C0fuREGFgLXygxWSrUrYPFBN/70yBaiSW+CYM6CXMILXdvXdwyS5+ChY/Wb/+dfuBymiti";
+  const SECRET = "wIBIae41u3uJDJXn.QA6DABLFUp3vd3l855yQIi4ATJC3oE7gAyKg4O8yGMrW4ZvEFXsyrl8PDRqo1/Qa30FVUpCyT9XPji5O+9EBmzmkMMK4SRjXygUs0gmo5/+MjgsZhkSbpfWhwecOlFrNI0VnPglJRviipONuqUaoqavDl1ziIUSx98OAR1cw7Wi8rcXProBkJXZG+Gqy5qeqqHBrWm2PWoITGTYR9yuhIs869/UwO34rVzBfQz7qgl4QRub67us7nGQN4BBtwSP5y9Wo6HbKQhnznBpsqUTqd6bp0Axho3BKY4H77aU56NdC9FZd/nEQm/XnkqIQCPyUPE43KsW4RuXs4qbU0c62kliAQAb/oKO+wvJVv7BKojoXN2loBL4L+sycz5ECwi8I0u2Nne2O31/m912OQYix9N+hTxIngnePH9mHi1wBvziDWnsKOPNxG5ZxYwdCC3QeIRJ5/uDgk9owPHMGqhg9i2AAGCGsvN+oau6aI/Y5KzLwwD5t0c8sCx/g/mfKy6xZfv8tZX4W8zdgQv3TEeMcsFeCe5LOH8Pzc/N0tzb91R7pt7KS/3QYVbR/x4emsO0c9NvsV1dTpv5nQo0DTaKe4RToq0n7aximK8rOSP24e1GTvVjfvL2vao2o";
   let knocks = [];
   let knocking = 0; // 0 = not, 1 = "Who's there?", 2 = "Evelina who?"
   async function unlock(full) {
