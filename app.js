@@ -9,6 +9,7 @@
     answer: $("#answer"),
     quip: $("#quip"),
     aside: $("#aside"),
+    secret: $("#secret"),
     form: $("#search"),
     input: $("#place"),
     more: $("#more-btn"),
@@ -287,6 +288,7 @@
         "Forecasters say you should always look twice. The first glance never tells the whole story.",
         "Some of the best things are tucked away where only one person would think to look.",
         "Today's visibility: excellent. Perfect for spotting the little details you might have missed.",
+        "Some things only come out after dark. Ask me at midnight, then knock three times.",
       ],
       yes: [
         "It's raining, Evelina. Perfect excuse for a hot drink and zero obligations.",
@@ -1550,6 +1552,7 @@
   els.form.addEventListener("submit", (e) => {
     e.preventDefault();
     const q = els.input.value.trim();
+    if (knocking) return q && answerDoor(q);
     if (q && HERE.test(q)) geolocate({ here: true });
     else if (q)
       Promise.all([isMatt(q), whoIs(q)]).then(([matt, who]) => {
@@ -1570,6 +1573,65 @@
     if (!document.hidden && last && Date.now() - checkedAt > 10 * 60 * 1000) check(last);
   });
 
+  /* Somebody, at midnight, knocking three times. Locked to their name, so the code can't give it away. */
+  const SECRET = "Gb3SbU3dwxwWaxAg.kCu21hKwlNIvbsLnnMPbEuOcGRvXNgtEjn7a0Knms4cXXj6g10PWh7zr+fOIQBDvzI8lBZSDBMxXJbGqAI/At214mKA6V3tbVrT0Qsr3Xo3mEQ+sQLm+knyOrpoihrO6bGHXDmeSpJc6Qe6zaWiVw4CSX4KdtM9mf9nW3CU4TM6D53hdTOTNeebbwMFodXtovhFMqu+djAXoxn6UBvD6y+oMAJBLvvosWzwImvKF9acII45d056iL99vUTY2AcjCSF4r5elE/1Ksod1YZh2viXiGDw/E4Vw0TaYFWgy0Cd/luYrStc+s9NC+SpbZlV7ADAbB18vcMTxgQKBl1DsOjEOgwLfjG5ZR5chNWzPk4MWuw4hFlLDpVHQ6whZPdO2YcM1QnHDlB5fVnZ+vpb9yZslD+miXt6410yUwKgwCPX+5YU0loS9VQ4LL78C0fuREGFgLXygxWSrUrYPFBN/70yBaiSW+CYM6CXMILXdvXdwyS5+ChY/Wb/+dfuBymiti";
+  let knocks = [];
+  let knocking = 0; // 0 = not, 1 = "Who's there?", 2 = "Evelina who?"
+  async function unlock(full) {
+    try {
+      const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("knock:" + full));
+      const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+      const [iv, ct] = SECRET.split(".").map((b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)));
+      const out = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+      return new TextDecoder().decode(out);
+    } catch {
+      return null;
+    }
+  }
+  function stopKnocking() {
+    knocking = 0;
+    els.form.hidden = true;
+    els.input.value = "";
+    els.input.placeholder = "e.g. Stamford";
+    els.form.querySelector("button").textContent = "Look";
+  }
+  function startKnocking() {
+    knocking = 1;
+    els.secret.hidden = true;
+    swapLabel(els.quip, "Who's there?");
+    els.input.value = "";
+    els.input.placeholder = "Your name";
+    els.form.querySelector("button").textContent = "Me";
+    els.form.hidden = false;
+    els.input.focus();
+  }
+  async function answerDoor(q) {
+    const n = asName(q);
+    if (knocking === 1 && n === "evelina") {
+      knocking = 2;
+      els.input.value = "";
+      els.input.placeholder = "Surname";
+      return swapLabel(els.quip, "Evelina who?");
+    }
+    const full = knocking === 2 && !n.startsWith("evelina") ? "evelina" + n : n;
+    const msg = await unlock(full);
+    stopKnocking();
+    if (!msg) return swapLabel(els.quip, "Nobody by that name lives here. Knock again some time.");
+    swapLabel(els.quip, "Come in. This one's just for you.");
+    els.secret.textContent = msg;
+    els.secret.hidden = false;
+  }
+  // Three quick knocks on the answer, between midnight and one, from the right person.
+  function knocked() {
+    if (knocking || savedWho() !== "evelina" || new Date().getHours() !== 0) return false;
+    const now = Date.now();
+    knocks = [...knocks.filter((t) => now - t < 1500), now];
+    if (knocks.length < 3) return false;
+    knocks = [];
+    startKnocking();
+    return true;
+  }
+
   /* Tap the big answer enough times and it starts talking back. */
   let taps = 0;
   const TAP_LINES = [
@@ -1582,6 +1644,7 @@
   els.answer.addEventListener("click", () => {
     const state = els.body.dataset.state;
     if (!current || !["yes", "no", "snow"].includes(state)) return;
+    if (knocked()) return;
     taps++;
     if (moving())
       els.answer.animate([{ transform: "scale(0.94)" }, { transform: "scale(1)" }], {

@@ -165,6 +165,19 @@ body[data-state="loading"] h1 { color: var(--muted); animation: breathe 1.8s eas
 }
 #aside:empty { display: none; }
 
+#secret {
+  margin: 28px 0 0;
+  max-width: 34ch;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  font-size: 17px;
+  line-height: 1.55;
+  white-space: pre-line;
+  text-align: left;
+}
+#secret[hidden] { display: none; }
+
 .actions { width: 100%; margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
 .pill, #search button {
