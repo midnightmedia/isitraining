@@ -297,6 +297,10 @@
         "If home is a feeling, someone thinks it feels a lot like you.",
         "Someone would trade every sunny day for one rainy afternoon with you.",
         "Whatever's waiting in tomorrow's forecast, someone hopes you're in it. And the day after. And the one after that.",
+        "Whatever storms roll in, you're safe here. Always have been, always will be.",
+        "Overthinking is just a cloud passing through. It isn't the whole sky, and it isn't you.",
+        "You don't need to analyse every cloud. Some days, the weather is just weather, and you're just wonderful.",
+        "Not every grey sky means a storm. And even when one comes, you've weathered worse. You're stronger than any forecast.",
       ],
       yes: [
         "It's raining, Evelina. Perfect excuse for a hot drink and zero obligations.",
