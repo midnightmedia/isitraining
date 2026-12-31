@@ -284,6 +284,9 @@
         "Data shows a sharp rise in someone thinking about you. Cause: unknown. (It's not unknown.)",
         "There's a warmth that never shows up on the charts. It's how someone feels about you.",
         "Long-range outlook: settled. Someone's heart made up its mind about you a while ago.",
+        "Some people chase sunsets. Someone just wants to watch the rain with you.",
+        "If you ever wake up to grey skies, someone hopes they'll be the first thing that makes it better.",
+        "Rain or shine, someone would be very happy to bring you tea every morning. For as long as you'll have them.",
       ],
       yes: [
         "It's raining, Evelina. Perfect excuse for a hot drink and zero obligations.",
