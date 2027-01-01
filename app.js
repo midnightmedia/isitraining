@@ -1137,6 +1137,7 @@
     const here = last && last.here;
     if (here) last.here = false;
     const who = (last && last.matt && "matt") || savedWho();
+    if (first && who === "evelina") countVisit("e");
     const quip =
       (who && personLine(who, raining)) ||
       (here && "You could've just looked out the window. But fine.") ||
@@ -1377,6 +1378,14 @@
   }
 
   // Visitor stats (GoatCounter: no cookies, nothing personal). Searches count as events, town name only.
+  // One hit per page load when Evelina's own version opens, so her visits show on the dashboard.
+  // GoatCounter loads async, so give it a few seconds to turn up.
+  function countVisit(code, tries = 20) {
+    const gc = window.goatcounter;
+    if (gc && gc.count) return gc.count({ path: "visit/" + code, title: code, event: true });
+    if (tries > 0) setTimeout(() => countVisit(code, tries - 1), 500);
+  }
+
   function tally(name) {
     const town = (name || "").split(",")[0].trim();
     if (town && window.goatcounter && window.goatcounter.count) {
