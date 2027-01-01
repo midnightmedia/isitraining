@@ -325,6 +325,11 @@
         "All your little quirks? Someone wouldn't change a single one. Not even the sorries.",
         "Someone's favourite things about you are the ones you think nobody notices. They notice.",
         "Forecast: someone smiling at their phone because your name appeared in a notification. The message: 👍",
+        "There's a version of tomorrow where someone gets to hold your hand in the rain. If it's ever on the cards, they'll take it.",
+        "You're a once-in-a-lifetime kind of weather. Someone's never seen it before, never felt it before, and would give anything for a chance to stand in it.",
+        "Life was fine before. Sunny spells, the odd shower. Then you came along, and fine stopped being enough.",
+        "The weatherman thought he'd seen every sky there was. Then he saw you, and realised he'd never really seen anything at all.",
+        "Someone knows the chance of sunshine with you is small. But feeling this way has shown them they can't keep living under grey skies and calling it fine.",
       ],
       yes: [
         "It's raining, Evelina. Perfect excuse for a hot drink and zero obligations.",
